@@ -1,0 +1,55 @@
+{
+  "name": "@tapetown-audio/null-delta",
+  "version": "1.0.0",
+  "description": "Zero-dependency ESM library for sample-accurate audio null testing, FFT cross-correlation offset alignment, least-squares gain matching, 7-band frequency delta profiling, and 24-bit WAV delta export.",
+  "author": {
+    "name": "Tapetown Studio (Rasmus Bredvig & Gustav Scheel)",
+    "url": "https://www.tapetownstudio.com/"
+  },
+  "contributors": [
+    {
+      "name": "Rasmus Bredvig",
+      "url": "https://www.tapetownstudio.com/rasmus-bredvig"
+    },
+    {
+      "name": "Gustav Scheel",
+      "url": "https://www.tapetownstudio.com/gustav-scheel"
+    }
+  ],
+  "homepage": "https://null.tapetownstudio.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tapetown-Audio/null-delta.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test test/null-delta.test.js"
+  },
+  "keywords": [
+    "audio",
+    "null-test",
+    "phase-inversion",
+    "delta",
+    "mix-revision",
+    "codec-artifacts",
+    "mp3",
+    "mastering",
+    "mixing",
+    "wav",
+    "fft",
+    "web-audio"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "null-delta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency sample-accurate null-test, mix-revision delta listener, and lossy-codec artifact auditor (@tapetown-audio/null-delta) by Tapetown Studio.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test packages/core/test/null-delta.test.js",
+    "build": "node site/build.mjs",
+    "dev": "node site/build.mjs && python3 -m http.server 8792 --directory site/public"
+  }
+}

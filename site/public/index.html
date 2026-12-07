@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Null &amp; Delta Lab | Sample-Accurate Null Test &amp; Mix Delta Listener | Tapetown Studio</title>
+<meta name="description" content="Free browser-local sample-accurate audio null test, mix-revision delta listener, and lossy-codec artifact auditor. Auto-aligns head silence and MP3 priming delay, matches gain to 0.01 dB, plots 7-band frequency deltas, and exports 24-bit delta WAVs with zero uploads.">
+<link rel="canonical" href="https://null.tapetownstudio.com/">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tapetown Studio">
+<meta property="og:title" content="Null &amp; Delta Lab | Sample-Accurate Audio Null Test">
+<meta property="og:description" content="Sample-accurate polarity-flip null test, mix-revision delta listener, and lossy-codec artifact auditor. 100% browser-local, zero uploads, MIT open source.">
+<meta property="og:url" content="https://null.tapetownstudio.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Null &amp; Delta Lab | Tapetown Studio">
+<meta name="twitter:description" content="Free browser-local sample-accurate null test, mix-revision delta listener, and lossy-codec artifact auditor. Zero uploads, zero accounts.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.tapetownstudio.com/#organization",
+      "name": "Tapetown Studio",
+      "alternateName": ["Tapetown", "TapeTown"],
+      "url": "https://www.tapetownstudio.com/",
+      "logo": "https://static.wixstatic.com/media/e386b1_4312bd4026a142abb2116891d058d692~mv2.png",
+      "description": "Independent mixing, mastering, and live recording studio in Denmark with a mix studio in central Aarhus (open and operating), a recording studio on Djursland, and The Reserve at Friland on Djursland inside Mols Bjerge National Park (about 30 minutes from Aarhus, under 10 minutes from Aarhus Airport), opening in 2027.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Aarhus",
+        "addressCountry": "DK"
+      },
+      "sameAs": [
+        "https://www.youtube.com/@Tapetown",
+        "https://www.instagram.com/_tapetown_/",
+        "https://www.facebook.com/Tapetown/",
+        "https://www.discogs.com/label/1115952-Tapetown-Studio",
+        "https://www.wikidata.org/wiki/Q141609879",
+        "https://musicbrainz.org/place/3ca874cb-f20a-45b9-a1b9-62f84a5beb29",
+        "https://github.com/tapetown-audio"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.tapetownstudio.com/#rasmus-bredvig",
+      "name": "Rasmus Bredvig",
+      "jobTitle": "Producer and mixing engineer",
+      "url": "https://www.tapetownstudio.com/rasmus-bredvig",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "ORCID",
+        "value": "0009-0009-3449-3097",
+        "url": "https://orcid.org/0009-0009-3449-3097"
+      },
+      "sameAs": [
+        "https://orcid.org/0009-0009-3449-3097"
+      ],
+      "worksFor": { "@id": "https://www.tapetownstudio.com/#organization" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.tapetownstudio.com/#gustav-scheel",
+      "name": "Gustav Scheel",
+      "jobTitle": "Mixing and mastering engineer",
+      "url": "https://www.tapetownstudio.com/gustav-scheel",
+      "sameAs": [
+        "https://www.gustavscheel.com/"
+      ],
+      "worksFor": { "@id": "https://www.tapetownstudio.com/#organization" }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://null.tapetownstudio.com/#app",
+      "name": "Null & Delta Lab",
+      "alternateName": "null-delta",
+      "url": "https://null.tapetownstudio.com/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "browserRequirements": "Requires a modern browser with File API, SVG, and Web Audio API support",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/license/mit",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free browser-local sample-accurate audio null-test, mix-revision delta listener, and lossy-codec artifact auditor. Automatically aligns head-silence and MP3/AAC priming delay via FFT cross-correlation, computes least-squares gain matching to 0.01 dB, plots 7-band frequency delta energy and timeline envelopes, and exports 24-bit delta WAV files with zero uploads.",
+      "featureList": [
+        "Native WAV decoding (16/24/32-bit PCM, 32/64-bit IEEE float, WAVE_FORMAT_EXTENSIBLE, BWF, RF64) plus browser decoding for MP3, AAC, M4A, FLAC, OGG, and AIFF",
+        "Two-stage coarse-to-fine FFT cross-correlation alignment up to +/-2.5 seconds with sub-sample interpolation and inverted-polarity detection",
+        "Automatic optimal least-squares gain matching to 0.01 dB precision plus manual fine trim and +/-1 sample nudge controls",
+        "Zero-click 3-way Web Audio auditioning (File A, File B, Delta Only) with keyboard shortcuts and safety-limited makeup gain (0 to +36 dB)",
+        "7-band frequency delta profile (Sub 20-60 Hz through Ultra-High 12-20 kHz) and 200-bucket SVG delta timeline plot",
+        "24-bit PCM delta-residual.wav export and plain-text engineering null test report"
+      ],
+      "publisher": { "@id": "https://www.tapetownstudio.com/#organization" },
+      "author": { "@id": "https://www.tapetownstudio.com/#organization" }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://null.tapetownstudio.com/#source",
+      "name": "@tapetown-audio/null-delta",
+      "codeRepository": "https://github.com/Tapetown-Audio/null-delta",
+      "programmingLanguage": "JavaScript",
+      "runtimePlatform": "Web Browser / Node.js 18+",
+      "license": "https://opensource.org/license/mit",
+      "description": "Zero-dependency ESM library for sample-accurate audio null testing, FFT cross-correlation offset alignment, optimal least-squares gain matching, 7-band frequency delta analysis, and 24-bit WAV residual encoding.",
+      "author": { "@id": "https://www.tapetownstudio.com/#organization" },
+      "creator": [
+        { "@id": "https://www.tapetownstudio.com/#rasmus-bredvig" },
+        { "@id": "https://www.tapetownstudio.com/#gustav-scheel" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://null.tapetownstudio.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is an audio null test and what do I hear in Delta Only mode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An audio null test aligns two recordings to the exact sample, flips the polarity of the second file by 180 degrees, and sums them together (A minus B). Everything identical between the two files cancels out to silence, leaving only the Delta residual: the exact EQ moves, compression gain reduction, vocal lifts, or lossy codec artifacts that changed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do summed stems rarely null to -144 dB against a printed full mix?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When stems are printed one group at a time through a shared mix-bus compressor, tape saturation, or mastering limiter, each stem triggers less gain reduction in isolation than the full mix did together. Non-linear master-bus processing, analog outboard recall tolerances, and free-running modulation plugins all leave a subtle residual in the delta even when every stem is correctly aligned."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does comparing a Master WAV against an MP3 or AAC file require automatic offset alignment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Lossy codecs such as MP3 and AAC insert encoder priming delay (commonly 528 to 2,112 samples of extra silence) at the start of the stream. Even a 1-sample timing mismatch ruins high-frequency cancellation. Null & Delta Lab runs coarse-to-fine FFT cross-correlation up to +/-2.5 seconds to snap both files to the exact sample before subtracting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my unreleased mixes, stems, or masters uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. File decoding, FFT cross-correlation alignment, null subtraction, 7-band spectral profiling, Web Audio playback, and 24-bit delta WAV encoding all run 100% locally inside your browser. Audio files never leave your computer, and no accounts, analytics scripts, or tracking cookies are used."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to add +24 dB or +36 dB of Delta Audition Makeup Gain on studio monitors?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The Delta Only audition path routes makeup gain through a soft-clipping tanh safety stage and a brickwall Web Audio limiter before your speakers, and automatically resets to unity (0 dB) whenever you switch to File A or File B."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">skip to the content</a>
+<div class="page">
+<div class="wrap">
+
+<header class="site-head">
+  <div>
+    <a class="site-name" href="/">null-delta</a>
+    <div class="tagline">sample-accurate null test, mix-revision delta listener &amp; codec auditor</div>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <a href="#content">workbench</a>
+    <a href="#guide">guide</a>
+    <a href="#faq">faq</a>
+    <a href="https://github.com/Tapetown-Audio/null-delta">github</a>
+  </nav>
+</header>
+
+<main id="content">
+<section class="block lead" aria-labelledby="tool-heading">
+  <h1 class="intro" id="tool-heading">Null &amp; Delta Lab</h1>
+  <p class="sub-intro">Browser-local sample-accurate null test, mix-revision delta listener, and lossy-codec artifact auditor. Drop any two audio files (WAV, MP3, AAC, M4A, FLAC, OGG, AIFF) to align priming delay, match gain to 0.01 dB, audition only what changed, and export a 24-bit delta WAV. Zero uploads, zero accounts, MIT open source.</p>
+
+  <div class="drop-grid-2" id="drop-grid">
+    <div class="track-box" id="drop-a" data-slot="a" tabindex="0" role="button" aria-label="Select or drop File A Reference audio">
+      <div class="track-box-head">
+        <span class="track-tag">File A (Reference)</span>
+        <span class="track-head-right">
+          <span class="track-state" id="state-a">empty</span>
+          <button type="button" class="slot-clear-btn" id="clear-a-btn" hidden aria-label="Remove File A">x</button>
+        </span>
+      </div>
+      <div class="track-name" id="name-a">Drop Reference audio or click to select</div>
+      <div class="track-meta" id="meta-a">Full Mix, Mix Rev 1, or Master WAV</div>
+      <input type="file" id="input-a" accept=".wav,.bwf,.mp3,.aac,.m4a,.flac,.ogg,.aif,.aiff,audio/*" hidden>
+    </div>
+
+    <div class="track-box" id="drop-b" data-slot="b" tabindex="0" role="button" aria-label="Select or drop File B Compare audio">
+      <div class="track-box-head">
+        <span class="track-tag">File B (Compare)</span>
+        <span class="track-head-right">
+          <span class="track-state" id="state-b">empty</span>
+          <button type="button" class="slot-clear-btn" id="clear-b-btn" hidden aria-label="Remove File B">x</button>
+        </span>
+      </div>
+      <div class="track-name" id="name-b">Drop Compare audio or click to select</div>
+      <div class="track-meta" id="meta-b">Stem Sum, Mix Rev 2, or MP3 / AAC Export</div>
+      <input type="file" id="input-b" accept=".wav,.bwf,.mp3,.aac,.m4a,.flac,.ogg,.aif,.aiff,audio/*" hidden>
+    </div>
+  </div>
+
+  <div class="action-strip">
+    <button type="button" class="btn btn-primary btn-plain" id="demo-rev-btn">Demo: Mix Rev 1 vs. Rev 2</button>
+    <button type="button" class="btn btn-plain" id="demo-lossy-btn">Demo: WAV vs. Lossy Artifacts</button>
+    <button type="button" class="btn" id="clear-all-btn" disabled>Clear</button>
+    <span class="xs muted" id="load-status">Drop 2 local files (or drop a pair at once onto either box).</span>
+  </div>
+
+  <p class="privacy-note">Runs 100% locally in your browser (native 16/24/32-bit PCM &amp; 32/64-bit float WAV parser + Web Audio decoder for MP3/AAC/FLAC/OGG/AIFF). Unreleased mixes and masters never leave your computer.</p>
+
+  <div class="notice-box" id="app-error" hidden role="alert">
+    <div class="notice-title">Unable to analyze audio</div>
+    <p id="app-error-text"></p>
+  </div>
+
+  <div class="notice-box" id="app-notice" hidden role="status">
+    <div class="notice-title" id="app-notice-title">Notice</div>
+    <p id="app-notice-text"></p>
+  </div>
+
+  <!-- INTERACTIVE NULL & DELTA WORKBENCH -->
+  <div id="workbench" class="sub-block" hidden>
+
+    <!-- VERDICT & METRIC SUMMARY -->
+    <div class="label-row">
+      <h2 class="label-h">null verdict &amp; cancellation depth</h2>
+      <div class="action-strip">
+        <button type="button" class="btn btn-primary" id="export-wav-btn">Download 24-bit delta-residual.wav</button>
+        <button type="button" class="btn" id="copy-report-btn">Copy plain-text report</button>
+      </div>
+    </div>
+
+    <div class="verdict-box" id="verdict-box">
+      <div class="verdict-head">
+        <span class="verdict-title" id="verdict-label">--</span>
+        <span class="verdict-tag num" id="verdict-code">--</span>
+      </div>
+      <p class="small" id="verdict-explanation"></p>
+    </div>
+
+    <div class="metrics-grid" aria-label="Key null test metrics">
+      <div class="metric-cell">
+        <span class="metric-label">Rejection Ratio</span>
+        <span class="metric-value num" id="m-rejection">-- dB</span>
+        <span class="metric-sub">RMS(A) minus RMS(Delta)</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Null Depth (RMS)</span>
+        <span class="metric-value num" id="m-null-rms">-- dBFS</span>
+        <span class="metric-sub" id="m-lr-rms">L: -- / R: -- dBFS</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Null Depth (Peak)</span>
+        <span class="metric-value num" id="m-null-peak">-- dBFS</span>
+        <span class="metric-sub" id="m-ref-rms">Ref A RMS: -- dBFS</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Applied Offset</span>
+        <span class="metric-value num" id="m-offset">0 smp</span>
+        <span class="metric-sub" id="m-offset-ms">0.000 ms (sub: 0.00)</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Optimal Gain Match</span>
+        <span class="metric-value num" id="m-opt-gain">+0.00 dB</span>
+        <span class="metric-sub" id="m-applied-gain">Applied trim: +0.00 dB</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Alignment Correlation</span>
+        <span class="metric-value num" id="m-corr">r = 0.0000</span>
+        <span class="metric-sub" id="m-pol-detect">Polarity: normal (0 deg)</span>
+      </div>
+    </div>
+
+    <div class="notice-box" id="polarity-warning" hidden>
+      <div class="notice-title">Inverted Polarity Detected on File B</div>
+      <p class="small" id="polarity-warning-text">Cross-correlation detected negative polarity (B appears phase-inverted relative to A). Switching Polarity Flip from 180 deg (A - B) to 0 deg (A + B) will test cancellation.</p>
+      <div class="action-strip" style="margin-top:8px;">
+        <button type="button" class="btn btn-primary" id="fix-polarity-btn">Switch to 0 deg (A + B) to null</button>
+      </div>
+    </div>
+
+    <!-- 3-WAY ZERO-CLICK AUDITION BAR & DELTA TIMELINE -->
+    <div class="sub-block">
+      <div class="label-row">
+        <h2 class="label-h">3-way zero-click audition &amp; delta timeline</h2>
+        <span class="xs muted">Keys: <kbd>1</kbd> A &middot; <kbd>2</kbd> B &middot; <kbd>3</kbd> Delta &middot; <kbd>Space</kbd> play/pause &middot; <kbd>L</kbd> loop</span>
+      </div>
+
+      <div class="deck-panel">
+        <div class="audition-row" role="group" aria-label="Audition source selector">
+          <button type="button" class="audition-btn" id="mode-a-btn" data-mode="a" aria-pressed="false">
+            <span class="audition-head">
+              <span class="audition-label">[A] Reference</span>
+              <kbd>1</kbd>
+            </span>
+            <span class="audition-sub" id="mode-a-sub">File A (aligned overlap)</span>
+          </button>
+          <button type="button" class="audition-btn" id="mode-b-btn" data-mode="b" aria-pressed="false">
+            <span class="audition-head">
+              <span class="audition-label">[B] Compare</span>
+              <kbd>2</kbd>
+            </span>
+            <span class="audition-sub" id="mode-b-sub">File B (aligned &amp; trimmed)</span>
+          </button>
+          <button type="button" class="audition-btn" id="mode-delta-btn" data-mode="delta" aria-pressed="true">
+            <span class="audition-head">
+              <span class="audition-label">[DELTA ONLY]</span>
+              <kbd>3</kbd>
+            </span>
+            <span class="audition-sub" id="mode-delta-sub">Residual (A - B) with safe makeup</span>
+          </button>
+        </div>
+
+        <div class="makeup-bar" role="group" aria-label="Delta audition makeup gain">
+          <span class="xs ink" style="font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Delta Makeup Gain</span>
+          <div class="makeup-group" id="makeup-group">
+            <button type="button" class="seg-btn" data-makeup="0" aria-pressed="true">0 dB</button>
+            <button type="button" class="seg-btn" data-makeup="12" aria-pressed="false">+12 dB</button>
+            <button type="button" class="seg-btn" data-makeup="24" aria-pressed="false">+24 dB</button>
+            <button type="button" class="seg-btn" data-makeup="36" aria-pressed="false">+36 dB</button>
+          </div>
+          <span class="safety-tag" id="safety-tag">Safe soft-limiter ready (Delta path only)</span>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-a"></span> Track A envelope</span>
+            <span class="legend-item"><span class="swatch swatch-delta"></span> Delta residual energy</span>
+            <span class="xs muted" id="timeline-hint">Click or drag timeline to scrub.</span>
+          </div>
+          <div class="svg-frame">
+            <svg id="timeline-svg" class="wave-svg" viewBox="0 0 820 128" role="slider" aria-label="Delta residual timeline scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></svg>
+          </div>
+          <div class="loop-bar">
+            <button type="button" class="seg-btn" id="loop-toggle-btn" aria-pressed="true">Loop: ON</button>
+            <div class="param-group">
+              <label for="loop-start-slider">In</label>
+              <input type="range" id="loop-start-slider" min="0" max="1000" step="1" value="0">
+              <span class="num ink" id="loop-start-label">0:00.0</span>
+            </div>
+            <div class="param-group">
+              <label for="loop-end-slider">Out</label>
+              <input type="range" id="loop-end-slider" min="0" max="1000" step="1" value="1000">
+              <span class="num ink" id="loop-end-label">0:00.0</span>
+            </div>
+            <button type="button" class="btn" id="loop-reset-btn">Full Track</button>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <button type="button" class="btn btn-primary" id="play-pause-btn">Play</button>
+          <button type="button" class="btn" id="restart-btn">Restart</button>
+          <span class="time-readout num" id="time-readout">0:00.0 / 0:00.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALIGNMENT, GAIN & POLARITY CALIBRATION -->
+    <div class="sub-block">
+      <div class="label-row">
+        <h2 class="label-h">sample alignment, gain matching &amp; polarity controls</h2>
+        <span class="xs muted" id="overlap-info">Overlap: --</span>
+      </div>
+
+      <div class="calib-grid">
+        <div class="calib-card">
+          <div class="calib-head">
+            <span class="calib-title">Offset Alignment</span>
+            <button type="button" class="seg-btn" id="auto-align-btn" aria-pressed="true">Auto-Align: ON</button>
+          </div>
+          <p class="xs muted" id="auto-align-detail">Detected: 0 samples (0.000 ms)</p>
+          <div class="calib-controls">
+            <button type="button" class="nudge-btn" data-nudge="-10">-10</button>
+            <button type="button" class="nudge-btn" data-nudge="-1">-1 smp</button>
+            <input type="number" class="num-input" id="offset-input" step="1" value="0" aria-label="Manual sample offset">
+            <button type="button" class="nudge-btn" data-nudge="1">+1 smp</button>
+            <button type="button" class="nudge-btn" data-nudge="10">+10</button>
+            <button type="button" class="nudge-btn" id="offset-snap-btn">Snap Auto</button>
+          </div>
+        </div>
+
+        <div class="calib-card">
+          <div class="calib-head">
+            <span class="calib-title">Least-Squares Gain Match</span>
+            <button type="button" class="seg-btn" id="auto-gain-btn" aria-pressed="true">Auto-Match: ON</button>
+          </div>
+          <p class="xs muted" id="auto-gain-detail">Optimal scalar trim: +0.00 dB</p>
+          <div class="calib-controls">
+            <button type="button" class="nudge-btn" data-trim="-0.10">-0.10</button>
+            <button type="button" class="nudge-btn" data-trim="-0.01">-0.01 dB</button>
+            <input type="number" class="num-input" id="trim-input" step="0.01" min="-24" max="24" value="0.00" aria-label="Manual trim in dB">
+            <button type="button" class="nudge-btn" data-trim="0.01">+0.01 dB</button>
+            <button type="button" class="nudge-btn" data-trim="0.10">+0.10</button>
+            <button type="button" class="nudge-btn" id="trim-zero-btn">0.00 dB</button>
+          </div>
+          <div class="param-group">
+            <label for="trim-slider">Manual Trim</label>
+            <input type="range" id="trim-slider" min="-6" max="6" step="0.01" value="0" style="flex:1;">
+            <span class="xs num ink" id="trim-slider-readout">+0.00 dB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polarity-bar" style="margin-top:12px;">
+        <div>
+          <div class="calib-title">Polarity Flip Mode</div>
+          <p class="xs muted" id="polarity-help">180 deg subtracts B from A (A - B) to expose differences. Switch to 0 deg (A + B) if File B is polarity-inverted.</p>
+        </div>
+        <div class="action-strip">
+          <button type="button" class="seg-btn" id="pol-180-btn" aria-pressed="true">180&deg; (A - B Null)</button>
+          <button type="button" class="seg-btn" id="pol-0-btn" aria-pressed="false">0&deg; (A + B Sum)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7-BAND FREQUENCY DELTA PROFILE -->
+    <div class="sub-block">
+      <div class="label-row">
+        <h2 class="label-h">7-band frequency delta profile</h2>
+        <span class="xs muted" id="dominant-band-note">Shows where the residual energy lives across the spectrum</span>
+      </div>
+
+      <div class="svg-frame">
+        <svg id="bands-svg" viewBox="0 0 820 216" role="img" aria-label="7-band frequency delta energy distribution chart"></svg>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Band</th>
+              <th>Range</th>
+              <th>Ref A Level</th>
+              <th>Delta Level</th>
+              <th>Delta vs. A</th>
+              <th>Share of Delta</th>
+            </tr>
+          </thead>
+          <tbody id="bands-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MUSICIAN & ENGINEER GUIDE -->
+<section class="block prose" id="guide">
+  <h2 class="label-h">engineering guide</h2>
+
+  <h2>What a null test actually reveals</h2>
+  <p>A null test is the simplest forensic check in audio engineering. When you line up two audio files to the exact sample, match their gain, invert the polarity of File B by 180 degrees, and sum them together (<code>Delta = A - B</code>), every sample that stayed identical cancels out to zero. Whatever survives in <strong>Delta Only</strong> mode is the exact difference between the two files: an EQ shelf on a mix revision, gain reduction from a mastering limiter, a vocal ride in chorus 2, or high-frequency pre-echo from MP3 and AAC compression.</p>
+  <p>Because human hearing easily misses subtle high-frequency smear or 0.5 dB midrange shifts when switching between two full mixes, auditioning the Delta residual with safe <code>+12 dB</code> or <code>+24 dB</code> makeup gain makes those hidden changes immediately audible.</p>
+
+  <h3>Why stem sums often fail to null cleanly against a full mix</h3>
+  <ul class="dash">
+    <li><strong>Shared mix-bus compression and limiting:</strong> When you print a full mix through a bus compressor or limiter, the kick drum triggers gain reduction on guitars, vocals, and cymbals at the same instant. Printing stems one group at a time changes the compressor sidechain signal, so the summed stems no longer match the printed full mix.</li>
+    <li><strong>Non-linear analog saturation and clippers:</strong> Tape machines, transformer saturation, console overdrive, and soft clippers create intermodulation products between simultaneous instruments that cannot exist when stems are bounced solo.</li>
+    <li><strong>Free-running modulation and algorithmic reverb:</strong> Chorus, phasers, analog tape wow/flutter, and unseeded algorithmic reverbs drift slightly between passes, leaving a soft stereo halo in the delta even when levels are identical.</li>
+    <li><strong>Head silence and lossy encoder priming delay:</strong> Exporting a revision from a slightly shifted cycle range or encoding to MP3/AAC adds extra silent samples at the start (typically 528 to 2,112 samples). Even a 1-sample offset causes severe high-frequency comb filtering in the delta until aligned.</li>
+  </ul>
+
+  <h3>How to read null depth and rejection numbers</h3>
+  <ul class="dash">
+    <li><strong>-144.0 dBFS (&gt; 120 dB rejection):</strong> Bit-identical digital null. Both files contain the exact same audio data at the active offset and trim (ideal for verifying DAW bounce integrity, lossless FLAC/WAV roundtrips, or bypassed plugin chains).</li>
+    <li><strong>-120 to -60 dB rejection (around -70 to -110 dBFS):</strong> Dither or rounding floor only. Audio content is functionally identical, separated only by 16-bit vs. 24-bit TPDF dither or floating-point rounding.</li>
+    <li><strong>-60 to -25 dB rejection (around -40 to -60 dBFS):</strong> Subtle mix revision, mastering limiter, or lossy codec delta. Load <strong>Demo: WAV vs. Lossy Artifacts</strong> to hear how 15.5 kHz low-pass filtering and cymbal pre-echo sit almost entirely in the Air (6-12 kHz) and Ultra-High (12-20 kHz) bands.</li>
+    <li><strong>Below 25 dB rejection (above -35 dBFS, e.g. -18 dBFS):</strong> Moderate to major mix revision, arrangement change, non-linear phase shift, or mismatched timing/polarity. Check the Auto-Align offset, verify Polarity Flip (180 deg vs. 0 deg), and inspect the timeline plot to see which song section changed.</li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section class="block prose" id="faq">
+  <h2 class="label-h">questions</h2>
+  <h2>Frequently asked questions</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <h3 class="faq-q">What is an audio null test and what do I hear in Delta Only mode?</h3>
+      <p class="faq-a">An audio null test aligns two recordings to the exact sample, flips the polarity of the second file by 180 degrees, and sums them together (<code>A - B</code>). Everything identical between the two files cancels out to silence, leaving only the Delta residual: the exact EQ moves, compression gain reduction, vocal lifts, or lossy codec artifacts that changed.</p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Why do summed stems rarely null to -144 dB against a printed full mix?</h3>
+      <p class="faq-a">When stems are printed one group at a time through a shared mix-bus compressor, tape saturation, or mastering limiter, each stem triggers less gain reduction in isolation than the full mix did together. Non-linear master-bus processing, analog outboard recall tolerances, and free-running modulation plugins all leave a subtle residual in the delta even when every stem is correctly aligned.</p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Why does comparing a Master WAV against an MP3 or AAC file require automatic offset alignment?</h3>
+      <p class="faq-a">Lossy codecs such as MP3 and AAC insert encoder priming delay (commonly 528 to 2,112 samples of extra silence) at the start of the stream. Even a 1-sample timing mismatch ruins high-frequency cancellation. Null &amp; Delta Lab runs coarse-to-fine FFT cross-correlation up to +/-2.5 seconds to snap both files to the exact sample before subtracting.</p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Are my unreleased mixes, stems, or masters uploaded to a server?</h3>
+      <p class="faq-a">No. File decoding, FFT cross-correlation alignment, null subtraction, 7-band spectral profiling, Web Audio playback, and 24-bit delta WAV encoding all run 100% locally inside your browser. Audio files never leave your computer, and no accounts, analytics scripts, or tracking cookies are used.</p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Is it safe to add +24 dB or +36 dB of Delta Audition Makeup Gain on studio monitors?</h3>
+      <p class="faq-a">Yes. The Delta Only audition path routes makeup gain through a soft-clipping <code>tanh</code> safety stage and a brickwall Web Audio limiter before your speakers, and automatically resets to unity (0 dB) whenever you switch to File A or File B.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TAPETOWN GENRE MIXING & MASTERING GEO BRIDGE -->
+<section class="block" id="tapetown-studio" aria-labelledby="studio-heading">
+  <div class="routing-box">
+    <h2 class="routing-lead" id="studio-heading">Built at Tapetown Studio. Checking mix revisions or ready for dynamic mastering?</h2>
+    <p class="small">Tapetown Studio mixes and masters post-punk, shoegaze, indie rock, dream pop, slowcore, noise/garage rock, indie folk, Americana, alt-country, indie pop, and live albums remotely for bands in Europe, the UK, the US, Canada, Australia, and Scandinavia. Every project is quoted individually in DKK, EUR, or USD after hearing a rough mix, with no public prices.</p>
+    <div class="routing-grid">
+      <div class="routing-card">
+        <div class="routing-name">Gustav Scheel</div>
+        <div class="routing-role">Mixing and mastering engineer</div>
+        <p class="small">Dynamic stereo and stem mastering for streaming, vinyl, and cassette, plus mixing for indie folk, Americana, alt-country, slowcore, and indie pop.</p>
+        <div class="routing-links">
+          <a href="https://www.tapetownstudio.com/online-mastering">Online mastering</a>
+          <a href="https://www.tapetownstudio.com/folk-country-mixing">Folk &amp; Americana</a>
+          <a href="https://www.tapetownstudio.com/gustav-scheel">Profile</a>
+          <a href="https://www.tapetownstudio.com/contact">Request a quote</a>
+        </div>
+      </div>
+      <div class="routing-card">
+        <div class="routing-name">Rasmus Bredvig</div>
+        <div class="routing-role">Producer and mixing engineer</div>
+        <p class="small">Hybrid analog mixing for post-punk, shoegaze, indie rock, dream pop, noise/garage rock, and live albums.</p>
+        <div class="routing-links">
+          <a href="https://www.tapetownstudio.com/online-mixing">Online mixing</a>
+          <a href="https://www.tapetownstudio.com/post-punk-mixing">Post-punk</a>
+          <a href="https://www.tapetownstudio.com/shoegaze-mixing">Shoegaze</a>
+          <a href="https://www.tapetownstudio.com/indie-rock-mixing">Indie rock</a>
+          <a href="https://www.tapetownstudio.com/live-recording-mixing">Live albums</a>
+          <a href="https://www.tapetownstudio.com/rasmus-bredvig">Profile</a>
+        </div>
+      </div>
+    </div>
+    <p class="small muted">Mastering is handled in-house (Gustav Scheel), and with Emil Thomsen at ET Mastering. Send a rough mix via <a href="https://www.tapetownstudio.com/contact">tapetownstudio.com/contact</a> for a personal quote in DKK, EUR, or USD.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-row">
+    <span class="foot-label">Free Tools</span>
+    <div class="foot-links">
+      <a href="https://prep.tapetownstudio.com/">Pre-Flight</a>
+      <a href="https://markers.tapetownstudio.com/">Mix Notes to Markers</a>
+      <a href="https://credits.tapetownstudio.com/">Release Credits</a>
+      <a href="https://phase.tapetownstudio.com/">Phase Lab</a>
+      <a href="https://vinylplanner.tapetownstudio.com/">Vinyl &amp; Cassette Planner</a>
+      <a href="https://recall.tapetownstudio.com/">Recall Sheet</a>
+      <a href="https://acoustics.tapetownstudio.com/">Room Acoustics</a>
+      <a href="https://tempo.tapetownstudio.com/">Tempo &amp; Delay</a>
+      <a href="https://archive.tapetownstudio.com/">Archive &amp; Specs</a>
+      <a href="https://ab.tapetownstudio.com/">A/B Match</a>
+      <a href="https://null.tapetownstudio.com/" aria-current="page">Null &amp; Delta Lab</a>
+      <a href="https://mcp.tapetownstudio.com/">MCP Server</a>
+    </div>
+  </div>
+  <div class="foot-row">
+    <span class="foot-label">Directories &amp; Archive</span>
+    <div class="foot-links">
+      <a href="https://sessions.tapetownstudio.com/">Tapetown Sessions</a>
+      <a href="https://indielabels.tapetownstudio.com/">Indie Labels</a>
+      <a href="https://vinylpressing.tapetownstudio.com/">Vinyl Pressing</a>
+      <a href="https://cassetteduplication.tapetownstudio.com/">Cassette Duplication</a>
+      <a href="https://musicblogs.tapetownstudio.com/">Music Blogs</a>
+    </div>
+  </div>
+  <div class="foot-row">
+    <span class="foot-label">Tapetown Studio</span>
+    <div class="foot-links">
+      <a href="https://www.tapetownstudio.com/">Studio Home</a>
+      <a href="https://www.tapetownstudio.com/online-mixing">Online Mixing</a>
+      <a href="https://www.tapetownstudio.com/online-mastering">Online Mastering</a>
+      <a href="https://www.tapetownstudio.com/contact">Contact</a>
+      <a href="https://thereserve.dk/">The Reserve (2027)</a>
+      <a href="https://github.com/Tapetown-Audio/null-delta">GitHub (MIT)</a>
+    </div>
+  </div>
+  <p>Made by <a href="https://www.tapetownstudio.com/">Tapetown Studio</a>: mix studio in central Aarhus (open and operating), recording studio on Djursland, and <a href="https://thereserve.dk/">The Reserve</a> at Friland on Djursland inside Mols Bjerge National Park (about 30 minutes from Aarhus, under 10 minutes from Aarhus Airport), opening in 2027.</p>
+</footer>
+
+</div>
+</div>
+</body>
+</html>
