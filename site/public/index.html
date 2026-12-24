@@ -198,7 +198,7 @@
           "name": "Is it safe to add +24 dB or +36 dB of Delta Audition Makeup Gain on studio monitors?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The Delta Only audition path routes makeup gain through a soft-clipping tanh safety stage and a brickwall Web Audio limiter before your speakers, and automatically resets to unity (0 dB) whenever you switch to File A or File B."
+            "text": "It cannot go past full scale, but a boosted delta can still be loud, so turn your monitors down before you press play. Delta Only runs through a soft clipper and a limiter. File A and File B always play without the boost."
           }
         }
       ]
@@ -575,8 +575,8 @@
   <h3>How to read null depth and rejection numbers</h3>
   <ul class="dash">
     <li><strong>-144.0 dBFS (&gt; 120 dB rejection):</strong> Bit-identical digital null. Both files contain the exact same audio data at the active offset and trim (ideal for verifying DAW bounce integrity, lossless FLAC/WAV roundtrips, or bypassed plugin chains).</li>
-    <li><strong>-120 to -60 dB rejection (around -70 to -110 dBFS):</strong> Dither or rounding floor only. Audio content is functionally identical, separated only by 16-bit vs. 24-bit TPDF dither or floating-point rounding.</li>
-    <li><strong>-60 to -25 dB rejection (around -40 to -60 dBFS):</strong> Subtle mix revision, mastering limiter, or lossy codec delta. Load <strong>Demo: WAV vs. Lossy Artifacts</strong> to hear how 15.5 kHz low-pass filtering and cymbal pre-echo sit almost entirely in the Air (6-12 kHz) and Ultra-High (12-20 kHz) bands.</li>
+    <li><strong>60 to 120 dB rejection (around -70 to -110 dBFS):</strong> Dither or rounding floor only. Audio content is functionally identical, separated only by 16-bit vs. 24-bit TPDF dither or floating-point rounding.</li>
+    <li><strong>25 to 60 dB rejection (around -40 to -60 dBFS):</strong> Subtle mix revision, mastering limiter, or lossy codec delta. Load <strong>Demo: WAV vs. Lossy Artifacts</strong> to hear how 15.5 kHz low-pass filtering and cymbal pre-echo sit almost entirely in the Air (6-12 kHz) and Ultra-High (12-20 kHz) bands.</li>
     <li><strong>Below 25 dB rejection (above -35 dBFS, e.g. -18 dBFS):</strong> Moderate to major mix revision, arrangement change, non-linear phase shift, or mismatched timing/polarity. Check the Auto-Align offset, verify Polarity Flip (180 deg vs. 0 deg), and inspect the timeline plot to see which song section changed.</li>
   </ul>
 </section>
@@ -604,7 +604,7 @@
     </div>
     <div class="faq-item">
       <h3 class="faq-q">Is it safe to add +24 dB or +36 dB of Delta Audition Makeup Gain on studio monitors?</h3>
-      <p class="faq-a">Yes. The Delta Only audition path routes makeup gain through a soft-clipping <code>tanh</code> safety stage and a brickwall Web Audio limiter before your speakers, and automatically resets to unity (0 dB) whenever you switch to File A or File B.</p>
+      <p class="faq-a">It cannot go past full scale, but a boosted delta can still be loud, so turn your monitors down before you press play. Delta Only runs through a soft clipper and a limiter. File A and File B always play without the boost.</p>
     </div>
   </div>
 </section>

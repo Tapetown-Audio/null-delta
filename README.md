@@ -25,7 +25,7 @@ Live workbench: **https://null.tapetownstudio.com/**
    - 200-bucket binned RMS envelope plotting Track A vs. Delta spikes across the song timeline.
 4. **Zero-Click 3-Way Auditioning & 24-Bit WAV Export**
    - Switch instantly between `[A]`, `[B]`, and `[DELTA ONLY]` (`1`, `2`, `3`, `Space`, `L`).
-   - Delta Audition Makeup Gain (`0 dB`, `+12 dB`, `+24 dB`, `+36 dB`) routed through a soft-clipping `tanh` stage and brickwall Web Audio limiter on the Delta path only.
+   - Delta Audition Makeup Gain (`0 dB`, `+12 dB`, `+24 dB`, `+36 dB`) routed through a soft-clipping `tanh` stage and Web Audio limiter on the Delta path only.
    - Export the sample-aligned residual as 24-bit PCM `delta-residual.wav` or copy a formatted plain-text engineering report.
 5. **Two Built-In Deterministic Synthetic Demos (`demo.js`)**
    - **Mix Rev 1 vs. Rev 2 Demo:** 4-second stereo groove with `+1.8 dB` presence boost at 3.5 kHz, `+24.0 ms` head-silence shift, `-0.90 dB` master trim, and a Bar 2 chorus snare/vocal lift.
