@@ -1,5 +1,7 @@
 # null-delta (Null & Delta Lab)
 
+A null test lines up two audio files, flips the polarity of one and adds them together, so everything identical cancels and only the difference is left. Use it at [null.tapetownstudio.com](https://null.tapetownstudio.com/).
+
 Browser-local sample-accurate audio null-test, mix-revision delta listener, and lossy-codec artifact auditor (`@tapetown-audio/null-delta`), built by [Tapetown Studio](https://www.tapetownstudio.com/).
 
 Live workbench: **https://null.tapetownstudio.com/**
