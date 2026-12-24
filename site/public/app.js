@@ -6,6 +6,7 @@ import {
   formatNullReport,
   generateMixRevisionDemo,
   generateLossyCodecDemo,
+  createDeltaPath,
 } from "./core/index.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -42,7 +43,6 @@ const state = {
   audioCtx: null,
   buffers: { a: null, b: null, delta: null },
   nodes: null,
-  tanhCurve: null,
 };
 
 const els = {};
@@ -113,16 +113,6 @@ function ensureAudioContext() {
       throw new Error("Web Audio API is not available in this browser.");
     }
     state.audioCtx = new AudioCtx();
-  }
-  if (!state.tanhCurve) {
-    const n = 4096;
-    const curve = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const x = (i * 2) / (n - 1) - 1;
-      // Soft limiter transfer function scaled to ceiling ~0.92
-      curve[i] = Math.tanh(x * 1.45) / Math.tanh(1.45) * 0.92;
-    }
-    state.tanhCurve = curve;
   }
   return state.audioCtx;
 }
@@ -419,7 +409,7 @@ function applyAuditionGains(immediate = false) {
   setG(state.nodes.gainB, state.activeMode === "b" ? 1 : 0);
   setG(state.nodes.gainDelta, state.activeMode === "delta" ? 1 : 0);
 
-  // Delta makeup gain lives strictly on the Delta path before the soft-clipper & brickwall limiter
+  // Delta makeup gain lives strictly on the Delta path before the limiter & soft clipper
   const makeupLin = Math.pow(10, state.deltaMakeupDb / 20);
   setG(state.nodes.deltaMakeupGain, makeupLin);
 }
@@ -458,19 +448,8 @@ function startPlayback(fromSec) {
   const gainA = ctx.createGain();
   const gainB = ctx.createGain();
   const gainDelta = ctx.createGain();
-  const deltaMakeupGain = ctx.createGain();
-
-  // Safety soft-clipper (tanh) + brickwall DynamicsCompressorNode on Delta path ONLY
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = state.tanhCurve;
-  shaper.oversample = "2x";
-
-  const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -3.0;
-  limiter.knee.value = 3.0;
-  limiter.ratio.value = 20.0;
-  limiter.attack.value = 0.001;
-  limiter.release.value = 0.08;
+  // Limiter and soft clipper sit on the Delta path only
+  const deltaPath = createDeltaPath(ctx);
 
   srcA.connect(gainA);
   gainA.connect(ctx.destination);
@@ -478,10 +457,8 @@ function startPlayback(fromSec) {
   srcB.connect(gainB);
   gainB.connect(ctx.destination);
 
-  srcDelta.connect(deltaMakeupGain);
-  deltaMakeupGain.connect(shaper);
-  shaper.connect(limiter);
-  limiter.connect(gainDelta);
+  srcDelta.connect(deltaPath.input);
+  deltaPath.output.connect(gainDelta);
   gainDelta.connect(ctx.destination);
 
   state.nodes = {
@@ -491,9 +468,7 @@ function startPlayback(fromSec) {
     gainA,
     gainB,
     gainDelta,
-    deltaMakeupGain,
-    shaper,
-    limiter,
+    deltaMakeupGain: deltaPath.input,
   };
 
   applyAuditionGains(true);
