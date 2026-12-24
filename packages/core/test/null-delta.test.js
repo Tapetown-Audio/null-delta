@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   fft,
   ifft,
@@ -12,6 +13,8 @@ import {
   formatNullReport,
   generateMixRevisionDemo,
   generateLossyCodecDemo,
+  createDeltaPath,
+  DELTA_CLIP_CEILING,
 } from "../src/index.js";
 
 function makeBroadbandStereo(sampleRate = 44100, durationSec = 2.0, seed = 42) {
@@ -345,4 +348,69 @@ test("Built-in Demo 2 (Master WAV vs. Simulated Lossy Artifacts) aligns +1,152 s
     .filter((b) => b.id === "air" || b.id === "ultra-high")
     .reduce((acc, b) => acc + b.shareOfDeltaPct, 0);
   assert.ok(hfShare > 25, `Expected > 25% of lossy delta energy in Air + Ultra-High, got ${hfShare.toFixed(1)}%`);
+});
+
+// Stand-in audio context. Each node reports the gain it gives a signal too quiet to reach the limiter.
+function makeFakeAudioContext() {
+  const node = (props, quietGain) => ({
+    ...props,
+    next: null,
+    connect(target) {
+      this.next = target;
+      return target;
+    },
+    quietGain,
+  });
+  return {
+    createGain: () => node({ gain: { value: 1 } }, function () { return this.gain.value; }),
+    createDynamicsCompressor: () => {
+      const param = () => ({ value: 0 });
+      return node(
+        { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() },
+        function () {
+          // Web Audio API makeup gain, written out here on purpose instead of reusing the module
+          const t = this.threshold.value;
+          return 10 ** ((-0.6 * (t + (0 - t) / this.ratio.value)) / 20);
+        }
+      );
+    },
+    createWaveShaper: () => node({ curve: null, oversample: "none" }, function () {
+      const mid = (this.curve.length - 1) / 2;
+      const i = Math.floor(mid);
+      const rise = this.curve[i + 1] - this.curve[i];
+      return rise / (2 / (this.curve.length - 1));
+    }),
+  };
+}
+
+test("Delta Only plays a quiet residual at the level on the button", () => {
+  for (const makeupDb of [0, 12, 24, 36]) {
+    const path = createDeltaPath(makeFakeAudioContext());
+    path.input.gain.value = dbToLinear(makeupDb);
+    let gain = 1;
+    for (let n = path.input; n; n = n.next) gain *= n.quietGain();
+    const playedDb = 20 * Math.log10(gain);
+    assert.ok(Math.abs(playedDb - makeupDb) < 0.01, `+${makeupDb} dB plays at ${playedDb.toFixed(2)} dB`);
+  }
+});
+
+test("Delta Only cannot reach full scale", () => {
+  const { output, limiter } = createDeltaPath(makeFakeAudioContext());
+  // The clipper is last and is not oversampled, so its curve is the highest level that can come out
+  assert.equal(output.next, null);
+  assert.equal(output.oversample, "none");
+  assert.equal(limiter.knee.value, 0, "the makeup trim is only exact for a hard knee");
+  let previous = -Infinity;
+  for (const y of output.curve) {
+    assert.ok(Math.abs(y) <= DELTA_CLIP_CEILING + 1e-6);
+    assert.ok(y >= previous, "clipper curve must rise all the way");
+    previous = y;
+  }
+  assert.ok(DELTA_CLIP_CEILING < 1);
+});
+
+test("The player page uses the tested Delta path", () => {
+  const app = readFileSync(new URL("../../../site/public/app.js", import.meta.url), "utf8");
+  assert.match(app, /createDeltaPath\(ctx\)/);
+  assert.doesNotMatch(app, /createWaveShaper|createDynamicsCompressor/);
 });

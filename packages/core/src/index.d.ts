@@ -194,3 +194,21 @@ export declare function formatNullReport(
 
 export declare function generateMixRevisionDemo(sampleRate?: number): DemoScenario;
 export declare function generateLossyCodecDemo(sampleRate?: number): DemoScenario;
+
+export declare const DELTA_LIMITER: Readonly<{
+  threshold: number;
+  knee: number;
+  ratio: number;
+  attack: number;
+  release: number;
+}>;
+export declare const DELTA_CLIP_KNEE: number;
+export declare const DELTA_CLIP_CEILING: number;
+export declare function compressorMakeupDb(thresholdDb: number, ratio: number): number;
+export declare function softClip(x: number): number;
+export declare function createSoftClipCurve(points?: number): Float32Array;
+export declare function createDeltaPath(ctx: BaseAudioContext): {
+  input: GainNode;
+  output: WaveShaperNode;
+  limiter: DynamicsCompressorNode;
+};

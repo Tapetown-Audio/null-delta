@@ -16,4 +16,13 @@ export {
   computeNull,
   formatNullReport,
 } from "./null.js";
+export {
+  DELTA_LIMITER,
+  DELTA_CLIP_KNEE,
+  DELTA_CLIP_CEILING,
+  compressorMakeupDb,
+  softClip,
+  createSoftClipCurve,
+  createDeltaPath,
+} from "./playback.js";
 export { generateMixRevisionDemo, generateLossyCodecDemo } from "./demo.js";
